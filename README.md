@@ -195,7 +195,7 @@ La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar vari
 | 10 | Moderación (bloqueos/reportes) | Implementado |
 | 11 | Recurrencia de quedadas | Implementado |
 | 12 | Chat de quedada (REST y WebSocket) | Implementado |
-| 13 | Correcciones del feedback (seguridad, tests, documentación) | En curso |
+| 13 | Correcciones del feedback (seguridad, tests, documentación) y catálogos | Implementado |
 
 ## Documentación relacionada
 - Plan funcional y roadmap: [`docs/PLAN.md`](docs/PLAN.md)
