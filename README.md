@@ -149,10 +149,17 @@ Las búsquedas aplican el mismo filtro de filas que el listado de su recurso.
 ## Reglas de acceso
 - **Sin autenticación**: registro (`POST /users`), lectura de intereses y de catálogos, y listados/búsquedas de quedadas, grupos y valoraciones, filtrados a lo que es público.
 - **Usuario autenticado**: cualquier escritura (`POST`/`PUT`/`PATCH`/`DELETE`), los recursos individuales (`/x/{id}`) y sus asociaciones (`/x/{id}/y`), usuarios, participaciones, invitaciones, notificaciones, bloqueos, reportes y recomendaciones.
-- **Filtro por filas**: cada repositorio limita lo que ve el usuario (p. ej. una quedada privada solo la ven su organizador, sus invitados y participantes, los miembros activos de su grupo y un ADMIN; una participación, su participante, el organizador, los gestores del grupo de la quedada y un ADMIN; las valoraciones siguen la visibilidad de su quedada).
+- **Filtro por filas**: cada repositorio limita lo que ve el usuario (p. ej. una quedada privada solo la ven su organizador, sus invitados y participantes, los miembros activos de su grupo y un ADMIN; una participación, su participante, el organizador, los gestores del grupo de la quedada y un ADMIN; las valoraciones siguen la visibilidad de su quedada). Las asociaciones que apuntan a una quedada (`/invitations/{id}/meetup`, `/participations/{id}/meetup`, `/comments/{id}/meetup`, `/reviews/{id}/meetup`, `/chatMessages/{id}/meetup`, `/meetups/{id}/previousOccurrence`) aplican la misma visibilidad que `GET /meetups/{id}`.
 - **Solo `ROLE_ADMIN`**: crear, modificar y borrar intereses; resolver, modificar y borrar reportes.
 
 Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLAN.md).
+
+## Datos iniciales
+`DBInitialization` crea al arrancar, sin duplicar lo que ya exista:
+- Los valores de los catálogos (ver [Catálogos](#catálogos)).
+- Un catálogo de intereses con al menos uno por categoría (Running, Senderismo, Fútbol, Programación, Videojuegos, Fotografía, Pintura, Cine, Teatro, Música en directo, Idiomas, Club de lectura, Yoga, Meditación, Voluntariado).
+- El usuario `demo` (contraseña `Azqw4321`).
+- Solo en los perfiles `dev` y `test`: el usuario ADMIN `admin` (contraseña `default-password`, `password` por defecto) para gestionar intereses y probar los flujos de administración. En el perfil `test` también el usuario `test`.
 
 ## Requisitos y ejecución con Maven
 ### Requisitos
@@ -162,6 +169,8 @@ Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLA
 ### Comandos
 - Ejecutar aplicación (perfil por defecto):
   - `mvn spring-boot:run`
+- Ejecutar aplicación en desarrollo (crea el ADMIN `admin`):
+  - `mvn spring-boot:run -Dspring-boot.run.profiles=dev`
 - Ejecutar aplicación con PostgreSQL (`DATABASE_URL` + perfil `postgres`):
   - `mvn spring-boot:run -Dspring-boot.run.profiles=postgres`
 - Ejecutar tests:
@@ -177,7 +186,11 @@ docker build -t planbe-backend .
 docker run --rm -p 8080:8080 planbe-backend
 ```
 
-La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar variables de entorno de Spring al contenedor, por ejemplo `SPRING_PROFILES_ACTIVE`.
+La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar variables de entorno de Spring al contenedor, por ejemplo `SPRING_PROFILES_ACTIVE`. Para desarrollo con el frontend, arrancar con el perfil `dev` para tener el ADMIN `admin`:
+
+```bash
+docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=dev planbe-backend
+```
 
 ## Roadmap SDD (basado en `docs/PLAN.md`)
 | Iteración | Objetivo | Estado en repositorio |
@@ -195,7 +208,7 @@ La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar vari
 | 10 | Moderación (bloqueos/reportes) | Implementado |
 | 11 | Recurrencia de quedadas | Implementado |
 | 12 | Chat de quedada (REST y WebSocket) | Implementado |
-| 13 | Correcciones del feedback (seguridad, tests, documentación) | En curso |
+| 13 | Correcciones del feedback (seguridad, tests, documentación) y catálogos | Implementado |
 
 ## Documentación relacionada
 - Plan funcional y roadmap: [`docs/PLAN.md`](docs/PLAN.md)

@@ -3,15 +3,19 @@ package cat.udl.eps.softarch.demo.config;
 import java.util.Arrays;
 import java.util.List;
 
+import cat.udl.eps.softarch.demo.security.MeetupAssociationSecurity;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
@@ -22,15 +26,27 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class WebSecurityConfig {
+    /** Associations that point to a Meetup: they follow the meetup's visibility (#105). */
+    private static final String[] MEETUP_ASSOCIATIONS = {
+        "/invitations/*/meetup", "/participations/*/meetup", "/comments/*/meetup",
+        "/reviews/*/meetup", "/chatMessages/*/meetup", "/meetups/*/previousOccurrence"
+    };
+
     @Value("${allowed-origins}")
     String[] allowedOrigins;
 
     @Bean
-    protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    protected SecurityFilterChain securityFilterChain(HttpSecurity http,
+            MeetupAssociationSecurity meetupAssociationSecurity) throws Exception {
         http.authorizeHttpRequests((auth) -> auth
                 // Error dispatches keep the status of the original request (e.g. 409 on POST /users)
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/ws", "/ws/**").permitAll()
+                // Before the generic rules: /invitations/{id}/meetup etc. would otherwise skip the meetup's
+                // visibility, because Spring Data REST reads the association without MeetupRepository.findById
+                .requestMatchers(HttpMethod.GET, MEETUP_ASSOCIATIONS).access((authentication, context) ->
+                        new AuthorizationDecision(isLoggedIn(authentication.get())
+                                && meetupAssociationSecurity.canRead(context.getRequest())))
                 .requestMatchers(HttpMethod.GET, "/identity").authenticated()
                 .requestMatchers(HttpMethod.GET, "/users", "/users/search/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/users").permitAll()
@@ -67,6 +83,11 @@ public class WebSecurityConfig {
             .cors((cors) -> cors.configurationSource(corsConfigurationSource()))
             .httpBasic((httpBasic) -> httpBasic.realmName("demo"));
         return http.build();
+    }
+
+    private static boolean isLoggedIn(Authentication authentication) {
+        return authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
     @Bean
