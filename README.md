@@ -149,7 +149,7 @@ Las búsquedas aplican el mismo filtro de filas que el listado de su recurso.
 ## Reglas de acceso
 - **Sin autenticación**: registro (`POST /users`), lectura de intereses y de catálogos, y listados/búsquedas de quedadas, grupos y valoraciones, filtrados a lo que es público.
 - **Usuario autenticado**: cualquier escritura (`POST`/`PUT`/`PATCH`/`DELETE`), los recursos individuales (`/x/{id}`) y sus asociaciones (`/x/{id}/y`), usuarios, participaciones, invitaciones, notificaciones, bloqueos, reportes y recomendaciones.
-- **Filtro por filas**: cada repositorio limita lo que ve el usuario (p. ej. una quedada privada solo la ven su organizador, sus invitados y participantes, los miembros activos de su grupo y un ADMIN; una participación, su participante, el organizador, los gestores del grupo de la quedada y un ADMIN; las valoraciones siguen la visibilidad de su quedada).
+- **Filtro por filas**: cada repositorio limita lo que ve el usuario (p. ej. una quedada privada solo la ven su organizador, sus invitados y participantes, los miembros activos de su grupo y un ADMIN; una participación, su participante, el organizador, los gestores del grupo de la quedada y un ADMIN; las valoraciones siguen la visibilidad de su quedada). Las asociaciones que apuntan a una quedada (`/invitations/{id}/meetup`, `/participations/{id}/meetup`, `/comments/{id}/meetup`, `/reviews/{id}/meetup`, `/chatMessages/{id}/meetup`, `/meetups/{id}/previousOccurrence`) aplican la misma visibilidad que `GET /meetups/{id}`.
 - **Solo `ROLE_ADMIN`**: crear, modificar y borrar intereses; resolver, modificar y borrar reportes.
 
 Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLAN.md).
