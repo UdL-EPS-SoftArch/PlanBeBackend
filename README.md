@@ -154,6 +154,13 @@ Las búsquedas aplican el mismo filtro de filas que el listado de su recurso.
 
 Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLAN.md).
 
+## Datos iniciales
+`DBInitialization` crea al arrancar, sin duplicar lo que ya exista:
+- Los valores de los catálogos (ver [Catálogos](#catálogos)).
+- Un catálogo de intereses con al menos uno por categoría (Running, Senderismo, Fútbol, Programación, Videojuegos, Fotografía, Pintura, Cine, Teatro, Música en directo, Idiomas, Club de lectura, Yoga, Meditación, Voluntariado).
+- El usuario `demo` (contraseña `Azqw4321`).
+- Solo en los perfiles `dev` y `test`: el usuario ADMIN `admin` (contraseña `default-password`, `password` por defecto) para gestionar intereses y probar los flujos de administración. En el perfil `test` también el usuario `test`.
+
 ## Requisitos y ejecución con Maven
 ### Requisitos
 - JDK **21**
@@ -162,6 +169,8 @@ Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLA
 ### Comandos
 - Ejecutar aplicación (perfil por defecto):
   - `mvn spring-boot:run`
+- Ejecutar aplicación en desarrollo (crea el ADMIN `admin`):
+  - `mvn spring-boot:run -Dspring-boot.run.profiles=dev`
 - Ejecutar aplicación con PostgreSQL (`DATABASE_URL` + perfil `postgres`):
   - `mvn spring-boot:run -Dspring-boot.run.profiles=postgres`
 - Ejecutar tests:
@@ -177,7 +186,11 @@ docker build -t planbe-backend .
 docker run --rm -p 8080:8080 planbe-backend
 ```
 
-La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar variables de entorno de Spring al contenedor, por ejemplo `SPRING_PROFILES_ACTIVE`.
+La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar variables de entorno de Spring al contenedor, por ejemplo `SPRING_PROFILES_ACTIVE`. Para desarrollo con el frontend, arrancar con el perfil `dev` para tener el ADMIN `admin`:
+
+```bash
+docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=dev planbe-backend
+```
 
 ## Roadmap SDD (basado en `docs/PLAN.md`)
 | Iteración | Objetivo | Estado en repositorio |

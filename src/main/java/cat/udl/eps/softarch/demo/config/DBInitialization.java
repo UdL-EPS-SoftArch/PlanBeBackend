@@ -1,4 +1,5 @@
 package cat.udl.eps.softarch.demo.config;
+import cat.udl.eps.softarch.demo.domain.Interest;
 import cat.udl.eps.softarch.demo.domain.User;
 import cat.udl.eps.softarch.demo.domain.enums.Category;
 import cat.udl.eps.softarch.demo.domain.enums.InvitationStatus;
@@ -8,6 +9,7 @@ import cat.udl.eps.softarch.demo.domain.enums.NotificationType;
 import cat.udl.eps.softarch.demo.domain.enums.ParticipationStatus;
 import cat.udl.eps.softarch.demo.domain.enums.ReportStatus;
 import cat.udl.eps.softarch.demo.repository.CategoryRepository;
+import cat.udl.eps.softarch.demo.repository.InterestRepository;
 import cat.udl.eps.softarch.demo.repository.InvitationStatusRepository;
 import cat.udl.eps.softarch.demo.repository.MeetupStatusRepository;
 import cat.udl.eps.softarch.demo.repository.MembershipStatusRepository;
@@ -20,6 +22,7 @@ import org.springframework.context.annotation.Configuration;
 import jakarta.annotation.PostConstruct;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 public class DBInitialization {
@@ -37,6 +40,7 @@ public class DBInitialization {
     private final InvitationStatusRepository invitationStatusRepository;
     private final MembershipStatusRepository membershipStatusRepository;
     private final ParticipationStatusRepository participationStatusRepository;
+    private final InterestRepository interestRepository;
 
     public DBInitialization(UserRepository userRepository, CategoryRepository categoryRepository,
                             NotificationTypeRepository notificationTypeRepository,
@@ -44,7 +48,8 @@ public class DBInitialization {
                             MeetupStatusRepository meetupStatusRepository,
                             InvitationStatusRepository invitationStatusRepository,
                             MembershipStatusRepository membershipStatusRepository,
-                            ParticipationStatusRepository participationStatusRepository) {
+                            ParticipationStatusRepository participationStatusRepository,
+                            InterestRepository interestRepository) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.notificationTypeRepository = notificationTypeRepository;
@@ -53,11 +58,13 @@ public class DBInitialization {
         this.invitationStatusRepository = invitationStatusRepository;
         this.membershipStatusRepository = membershipStatusRepository;
         this.participationStatusRepository = participationStatusRepository;
+        this.interestRepository = interestRepository;
     }
 
     @PostConstruct
     public void initializeDatabase() {
         initializeCatalogs();
+        initializeInterests();
         // Default user
         if (!userRepository.existsById("demo")) {
             User user = new User();
@@ -67,7 +74,20 @@ public class DBInitialization {
             user.encodePassword();
             userRepository.save(user);
         }
-        if (Arrays.asList(activeProfiles.split(",")).contains("test")) {
+        List<String> profiles = Arrays.asList(activeProfiles.split(","));
+        if (profiles.contains("dev") || profiles.contains("test")) {
+            // Development ADMIN (#106): manages the interests catalogue and tries the ADMIN flows. Never in production.
+            if (!userRepository.existsById("admin")) {
+                User admin = new User();
+                admin.setEmail("admin@sample.app");
+                admin.setId("admin");
+                admin.setPassword(defaultPassword);
+                admin.setAdmin(true);
+                admin.encodePassword();
+                userRepository.save(admin);
+            }
+        }
+        if (profiles.contains("test")) {
             // Testing instances
             if (!userRepository.existsById("test")) {
                 User user = new User();
@@ -119,6 +139,36 @@ public class DBInitialization {
         seedParticipationStatus("CONFIRMED", "Confirmed participant", null);
         seedParticipationStatus("WAITING", "Waiting for a free spot", 30);
         seedParticipationStatus("CANCELLED", "Participation cancelled", null);
+    }
+
+    /**
+     * Default interests catalogue (#106): POST /interests needs an ADMIN, so a fresh instance had no interests and
+     * recommendations (RF-9) never returned anything. Interests are created only when no interest has that name.
+     */
+    private void initializeInterests() {
+        seedInterest("Running", Category.SPORTS);
+        seedInterest("Senderismo", Category.SPORTS);
+        seedInterest("Fútbol", Category.SPORTS);
+        seedInterest("Programación", Category.TECHNOLOGY);
+        seedInterest("Videojuegos", Category.TECHNOLOGY);
+        seedInterest("Fotografía", Category.ARTS);
+        seedInterest("Pintura", Category.ARTS);
+        seedInterest("Cine", Category.CULTURE);
+        seedInterest("Teatro", Category.CULTURE);
+        seedInterest("Música en directo", Category.CULTURE);
+        seedInterest("Idiomas", Category.EDUCATION);
+        seedInterest("Club de lectura", Category.EDUCATION);
+        seedInterest("Yoga", Category.HEALTH);
+        seedInterest("Meditación", Category.HEALTH);
+        seedInterest("Voluntariado", Category.OTHER);
+    }
+
+    private void seedInterest(String name, Category category) {
+        if (interestRepository.findByName(name).isPresent()) return;
+        Interest interest = new Interest();
+        interest.setName(name);
+        interest.setCategory(category);
+        interestRepository.save(interest);
     }
 
     private void seedCategory(String id, String description, String color) {
