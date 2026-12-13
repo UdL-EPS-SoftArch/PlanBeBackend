@@ -99,3 +99,14 @@ Feature: Recommend Meetups
     Given I'm not logged in
     When I request my recommended meetups
     Then The response code is 401
+
+  Scenario: A default interest gets recommendations through its category
+    Given There is a registered user with username "runner" and password "password" and email "runner@sample.app"
+    And User "runner" has the interest "Running" assigned
+    And User "runner" lives in "Lleida"
+    And There are the following meetups organized by "organizer":
+      | title     | city   | tags | category | startsInDays |
+      | Trail Run | Lleida |      | SPORTS   | 2            |
+    And I login as "runner" with password "password"
+    When I request my recommended meetups
+    Then The recommended meetups are "Trail Run"

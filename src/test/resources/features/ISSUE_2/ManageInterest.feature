@@ -37,3 +37,21 @@ Feature: Manage Interest
     When I list the interests
     Then The response code is 200
     And The interest list contains "Hiking"
+
+  Scenario: A fresh instance lists the default interests
+    Given I'm not logged in
+    When I list the interests
+    Then The response code is 200
+    And The interest list contains "Running"
+    And Every category has at least one default interest
+
+  Scenario: Restarting the application does not duplicate the default interests
+    When The application initializes the database again
+    Then There is exactly 1 interest named "Running"
+    And The number of interests has not changed
+
+  Scenario: The development ADMIN can create an interest
+    Given User "admin" is an admin
+    And I login as "admin" with password "password"
+    When I create an interest named "Escalada"
+    Then The response code is 201
