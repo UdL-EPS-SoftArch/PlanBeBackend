@@ -20,5 +20,6 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false
+      # Contraseña del usuario 'admin' que se crea al arrancar (cámbiala en Render si hace falta).
       - key: DEFAULT_PASSWORD
-        generateValue: true
+        value: admin

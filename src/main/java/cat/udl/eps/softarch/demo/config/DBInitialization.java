@@ -75,8 +75,9 @@ public class DBInitialization {
             userRepository.save(user);
         }
         List<String> profiles = Arrays.asList(activeProfiles.split(","));
-        if (profiles.contains("dev") || profiles.contains("test")) {
-            // Development ADMIN (#106): manages the interests catalogue and tries the ADMIN flows. Never in production.
+        if (profiles.contains("dev") || profiles.contains("test") || profiles.contains("render")) {
+            // ADMIN (#106): manages the interests catalogue and tries the ADMIN flows.
+            // Also seeded in the 'render' deployment, with the password from DEFAULT_PASSWORD.
             if (!userRepository.existsById("admin")) {
                 User admin = new User();
                 admin.setEmail("admin@sample.app");

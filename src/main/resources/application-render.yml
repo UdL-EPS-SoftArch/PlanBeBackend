@@ -4,7 +4,7 @@
 #   SPRING_DATASOURCE_USERNAME
 #   SPRING_DATASOURCE_PASSWORD
 #   ALLOWED_ORIGINS            URL del frontend, p. ej. https://planbe-frontend.onrender.com
-#   DEFAULT_PASSWORD
+#   DEFAULT_PASSWORD           contraseña del usuario admin que se crea al arrancar
 allowed-origins: ${ALLOWED_ORIGINS}
 default-password: ${DEFAULT_PASSWORD}
 
