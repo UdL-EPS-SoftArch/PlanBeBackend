@@ -1,0 +1,25 @@
+# Blueprint de Render para el backend (Spring Boot, Docker, plan gratuito).
+# Los valores con sync: false se piden al crear el Blueprint en Render.
+services:
+  - type: web
+    name: planbe-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: JAVA_OPTS
+        value: -Xmx300m -Xss512k -XX:+UseSerialGC -XX:MaxMetaspaceSize=128m
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Contraseña del usuario 'admin' que se crea al arrancar (cámbiala en Render si hace falta).
+      - key: DEFAULT_PASSWORD
+        value: admin

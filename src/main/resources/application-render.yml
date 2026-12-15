@@ -1,0 +1,28 @@
+# Perfil para desplegar en Render con Postgres externo (Neon).
+# Variables de entorno necesarias (se configuran en Render):
+#   SPRING_DATASOURCE_URL      jdbc:postgresql://<host>/<db>?sslmode=require
+#   SPRING_DATASOURCE_USERNAME
+#   SPRING_DATASOURCE_PASSWORD
+#   ALLOWED_ORIGINS            URL del frontend, p. ej. https://planbe-frontend.onrender.com
+#   DEFAULT_PASSWORD           contraseña del usuario admin que se crea al arrancar
+allowed-origins: ${ALLOWED_ORIGINS}
+default-password: ${DEFAULT_PASSWORD}
+
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+logging:
+  level:
+    root: info
