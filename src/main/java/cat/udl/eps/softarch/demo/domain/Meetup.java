@@ -1,5 +1,6 @@
 package cat.udl.eps.softarch.demo.domain;
 
+import org.hibernate.validator.constraints.Length;
 import cat.udl.eps.softarch.demo.domain.entities.CatalogEntityDeserializer;
 import cat.udl.eps.softarch.demo.domain.entities.UriEntity;
 import cat.udl.eps.softarch.demo.domain.enums.*;
@@ -45,9 +46,12 @@ public class Meetup extends UriEntity<Long> {
     private Long id;
 
     @NotBlank
+    @Length(max = 255)
     @Column(nullable = false)
     private String title;
 
+    @Length(max = 2000)
+    @Column(length = 2000)
     private String description;
 
     @NotNull

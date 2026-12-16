@@ -50,12 +50,14 @@ public class User extends UriEntity<String> implements UserDetails {
 
 	@NotBlank
 	@Email
+	@Length(max = 255)
 	@Column(unique = true)
 	private String email;
 
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 	@NotBlank
 	@Length(min = 8, max = 256)
+	@Column(length = 256)
 	private String password;
 
 	@Transient
@@ -69,10 +71,12 @@ public class User extends UriEntity<String> implements UserDetails {
 	private String displayName;
 
 	@Length(max = 500)
+	@Column(length = 500)
 	private String bio;
 
 	@URL
 	@Length(max = 2048)
+	@Column(length = 2048)
 	private String avatarUrl;
 
 	@Length(max = 100)
