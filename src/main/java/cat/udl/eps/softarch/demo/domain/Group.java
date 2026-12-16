@@ -29,15 +29,18 @@ public class Group extends UriEntity<Long> {
     private Long id;
 
     @NotBlank
+    @Length(max = 255)
     private String name;
 
     @Length(max = 500)
+    @Column(length = 500)
     private String description;
 
     @Enumerated(EnumType.STRING)
     private Visibility visibility = Visibility.PUBLIC;
 
     @Length(max = 512)
+    @Column(length = 512)
     private String avatarUrl;
 
     @CreatedDate
