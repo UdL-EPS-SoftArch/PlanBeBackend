@@ -32,6 +32,14 @@ public class WebSecurityConfig {
         "/reviews/*/meetup", "/chatMessages/*/meetup", "/meetups/*/previousOccurrence"
     };
 
+    /** Catalog tables (#99): anyone reads them, only an ADMIN creates, changes or deletes entries (#114). */
+    private static final String[] CATALOGS = {
+        "/categories", "/categories/**", "/meetupStatuses", "/meetupStatuses/**",
+        "/participationStatuses", "/participationStatuses/**", "/invitationStatuses", "/invitationStatuses/**",
+        "/membershipStatuses", "/membershipStatuses/**", "/reportStatuses", "/reportStatuses/**",
+        "/notificationTypes", "/notificationTypes/**"
+    };
+
     @Value("${allowed-origins}")
     String[] allowedOrigins;
 
@@ -54,6 +62,8 @@ public class WebSecurityConfig {
                 .requestMatchers("/users/*/*").authenticated()              // Profile associations (e.g. interests)
                 .requestMatchers(HttpMethod.GET, "/interests", "/interests/**").permitAll()
                 .requestMatchers("/interests", "/interests/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, CATALOGS).permitAll()
+                .requestMatchers(CATALOGS).hasRole("ADMIN")
                 .requestMatchers("/invitations", "/invitations/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/meetups/search/recommended").authenticated()
                 .requestMatchers("/blocks", "/blocks/**").authenticated()
