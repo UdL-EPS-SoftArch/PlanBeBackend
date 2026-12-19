@@ -52,12 +52,13 @@ public class User extends UriEntity<String> implements UserDetails {
 	@Email
 	@Length(max = 255)
 	@Column(unique = true)
+	@ToString.Exclude // personal data, kept out of the logs (#113)
 	private String email;
 
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 	@NotBlank
 	@Length(min = 8, max = 256)
-	@Column(length = 256)
+	@ToString.Exclude // never write it to the logs (#113)
 	private String password;
 
 	@Transient
@@ -85,10 +86,12 @@ public class User extends UriEntity<String> implements UserDetails {
 	// Personal data: written through the API, but only serialized by getPersonalData() when visible
 	@Past
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+	@ToString.Exclude // personal data, kept out of the logs (#113)
 	private LocalDate birthDate;
 
 	@Enumerated(EnumType.STRING)
 	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+	@ToString.Exclude // personal data, kept out of the logs (#113)
 	private Gender gender;
 
 	private boolean showPersonalData = false;

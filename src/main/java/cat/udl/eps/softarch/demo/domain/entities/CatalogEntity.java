@@ -1,7 +1,6 @@
 package cat.udl.eps.softarch.demo.domain.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonValue;
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
@@ -10,6 +9,7 @@ import lombok.Setter;
 import org.atteo.evo.inflector.English;
 import org.springframework.data.domain.Persistable;
 import org.springframework.util.StringUtils;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 import java.util.Objects;
 
@@ -22,6 +22,7 @@ import java.util.Objects;
  * former enum constants are detached references that Hibernate can use as a foreign key directly.
  */
 @MappedSuperclass
+@JsonSerialize(using = CatalogEntitySerializer.class)
 @Getter
 @Setter
 public abstract class CatalogEntity implements Persistable<String> {
@@ -37,8 +38,10 @@ public abstract class CatalogEntity implements Persistable<String> {
         this.id = id;
     }
 
-    /** Former enum-style accessor: the catalog value name. */
-    @JsonValue
+    /**
+     * Former enum-style accessor: the catalog value name. Not a {@code @JsonValue}: Spring HATEOAS rejects it in
+     * the catalog endpoints (#114); {@link CatalogEntitySerializer} writes the id when a catalog is referenced.
+     */
     public String name() {
         return id;
     }
