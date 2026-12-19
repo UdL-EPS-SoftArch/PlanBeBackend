@@ -34,6 +34,12 @@ public interface ChatMessageRepository extends CrudRepository<ChatMessage, Long>
         + "ORDER BY c.sentAt ASC, c.id ASC")
     Page<ChatMessage> findByMeetupId(@Param("meetupId") Long meetupId, Pageable pageable);
 
+    @Query("SELECT c FROM ChatMessage c WHERE c.meetup.id = :meetupId AND c.id > :id AND (" + PARTICIPANT_CLAUSE + ") "
+        + "ORDER BY c.sentAt ASC, c.id ASC")
+    Page<ChatMessage> findByMeetupIdAndIdGreaterThan(@Param("meetupId") Long meetupId,
+                                                     @Param("id") Long id,
+                                                     Pageable pageable);
+
     @RestResource(exported = false)
     List<ChatMessage> findAllByMeetupId(Long meetupId);
 }

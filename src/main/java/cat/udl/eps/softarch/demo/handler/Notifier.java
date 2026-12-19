@@ -7,6 +7,7 @@ import cat.udl.eps.softarch.demo.domain.User;
 import cat.udl.eps.softarch.demo.repository.NotificationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +30,11 @@ public class Notifier {
     private static final Logger logger = LoggerFactory.getLogger(Notifier.class);
 
     private final NotificationRepository notificationRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public Notifier(NotificationRepository notificationRepository) {
+    public Notifier(NotificationRepository notificationRepository, SimpMessagingTemplate messagingTemplate) {
         this.notificationRepository = notificationRepository;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @Transactional
@@ -77,6 +80,10 @@ public class Notifier {
         }
         List<Notification> saved = new ArrayList<>();
         notificationRepository.saveAll(notifications).forEach(saved::add);
+        for (Notification notification : saved) {
+            messagingTemplate.convertAndSendToUser(
+                notification.getRecipient().getId(), "/queue/notifications", notification);
+        }
         logger.info("Sent {} {} notification(s) about {}", saved.size(), type, targetUri);
         return saved;
     }

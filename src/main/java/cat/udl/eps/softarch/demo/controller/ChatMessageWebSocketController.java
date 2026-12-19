@@ -11,7 +11,6 @@ import cat.udl.eps.softarch.demo.repository.UserRepository;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 
@@ -25,18 +24,15 @@ public class ChatMessageWebSocketController {
     private final MeetupRepository meetupRepository;
     private final UserRepository userRepository;
     private final ParticipationRepository participationRepository;
-    private final SimpMessagingTemplate messagingTemplate;
 
     public ChatMessageWebSocketController(ChatMessageRepository chatMessageRepository,
                                          MeetupRepository meetupRepository,
                                          UserRepository userRepository,
-                                         ParticipationRepository participationRepository,
-                                         SimpMessagingTemplate messagingTemplate) {
+                                         ParticipationRepository participationRepository) {
         this.chatMessageRepository = chatMessageRepository;
         this.meetupRepository = meetupRepository;
         this.userRepository = userRepository;
         this.participationRepository = participationRepository;
-        this.messagingTemplate = messagingTemplate;
     }
 
     @MessageMapping("/meetups/{meetupId}/chat")
@@ -56,7 +52,6 @@ public class ChatMessageWebSocketController {
         message.setText(payload.getText());
         message.setMeetup(meetup);
         message.setSender(sender);
-        ChatMessage saved = chatMessageRepository.save(message);
-        messagingTemplate.convertAndSend("/topic/meetups/" + meetupId + "/chat", saved);
+        chatMessageRepository.save(message);
     }
 }
