@@ -23,7 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RepositoryEventHandler
 public class UserEventHandler {
 
-    final Logger logger = LoggerFactory.getLogger(User.class);
+    // Log only the user id: the entity holds the password (plain text before it is encoded) and personal data (#113)
+    final Logger logger = LoggerFactory.getLogger(UserEventHandler.class);
 
     final UserRepository userRepository;
 
@@ -33,42 +34,42 @@ public class UserEventHandler {
 
     @HandleBeforeCreate
     public void handleUserPreCreate(User user) {
-        logger.info("Before creating: {}", user.toString());
+        logger.debug("Before creating user {}", user.getId());
     }
 
     @HandleBeforeSave
     public void handleUserPreSave(User user) {
-        logger.info("Before updating: {}", user.toString());
+        logger.debug("Before updating user {}", user.getId());
         checkCanModify(user);
     }
 
     @HandleBeforeDelete
     public void handleUserPreDelete(User user) {
-        logger.info("Before deleting: {}", user.toString());
+        logger.debug("Before deleting user {}", user.getId());
     }
 
     @HandleBeforeLinkSave
     public void handleUserPreLinkSave(User user, Object o) {
-        logger.info("Before linking: {} to {}", user.toString(), o.toString());
+        logger.debug("Before linking user {}", user.getId());
         checkCanModify(user);
     }
 
     @HandleBeforeLinkDelete
     public void handleUserPreLinkDelete(User user, Object o) {
-        logger.info("Before unlinking: {} from {}", user.toString(), o.toString());
+        logger.debug("Before unlinking user {}", user.getId());
         checkCanModify(user);
     }
 
     @HandleAfterCreate
     public void handleUserPostCreate(User user) {
-        logger.info("After creating: {}", user.toString());
+        logger.debug("After creating user {}", user.getId());
         user.encodePassword();
         userRepository.save(user);
     }
 
     @HandleAfterSave
     public void handleUserPostSave(User user) {
-        logger.info("After updating: {}", user.toString());
+        logger.debug("After updating user {}", user.getId());
         if (user.isPasswordReset()) {
             user.encodePassword();
             userRepository.save(user);
