@@ -34,6 +34,7 @@ public class Review extends UriEntity<Long> {
     private Integer rating;
 
     @Length(max = 500)
+    @Column(length = 500)
     private String text;
 
     @CreatedDate

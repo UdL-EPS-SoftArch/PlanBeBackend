@@ -50,6 +50,7 @@ public class User extends UriEntity<String> implements UserDetails {
 
 	@NotBlank
 	@Email
+	@Length(max = 255)
 	@Column(unique = true)
 	@ToString.Exclude // personal data, kept out of the logs (#113)
 	private String email;
@@ -71,10 +72,12 @@ public class User extends UriEntity<String> implements UserDetails {
 	private String displayName;
 
 	@Length(max = 500)
+	@Column(length = 500)
 	private String bio;
 
 	@URL
 	@Length(max = 2048)
+	@Column(length = 2048)
 	private String avatarUrl;
 
 	@Length(max = 100)

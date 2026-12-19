@@ -27,7 +27,7 @@ public class Comment extends UriEntity<Long> {
 
     @NotBlank
     @Length(max = 500)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String text;
 
     @NotNull
