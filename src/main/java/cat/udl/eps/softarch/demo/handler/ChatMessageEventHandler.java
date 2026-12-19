@@ -6,9 +6,11 @@ import cat.udl.eps.softarch.demo.domain.User;
 import cat.udl.eps.softarch.demo.domain.enums.ParticipationStatus;
 import cat.udl.eps.softarch.demo.repository.ParticipationRepository;
 import cat.udl.eps.softarch.demo.repository.UserRepository;
+import org.springframework.data.rest.core.annotation.HandleAfterCreate;
 import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
 import org.springframework.http.HttpStatus;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -22,11 +24,14 @@ public class ChatMessageEventHandler {
 
     private final UserRepository userRepository;
     private final ParticipationRepository participationRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public ChatMessageEventHandler(UserRepository userRepository,
-                                   ParticipationRepository participationRepository) {
+                                   ParticipationRepository participationRepository,
+                                   SimpMessagingTemplate messagingTemplate) {
         this.userRepository = userRepository;
         this.participationRepository = participationRepository;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @HandleBeforeCreate
@@ -50,5 +55,10 @@ public class ChatMessageEventHandler {
         }
 
         message.setSender(sender);
+    }
+
+    @HandleAfterCreate
+    public void handleChatMessageAfterCreate(ChatMessage message) {
+        messagingTemplate.convertAndSend("/topic/meetups/" + message.getMeetup().getId() + "/chat", message);
     }
 }
