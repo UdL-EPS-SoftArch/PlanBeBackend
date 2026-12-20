@@ -123,6 +123,7 @@ Catálogos: `/categories`, `/meetupStatuses`, `/participationStatuses`, `/invita
 Chat en tiempo real: endpoint STOMP `/ws`; se envía a `/app/meetups/{id}/chat` y se recibe en `/topic/meetups/{id}/chat`.
 
 ### Búsquedas disponibles (Spring Data REST)
+- `/users/search/findByText` (por usuario o nombre visible, sin distinguir mayúsculas; paginada y sin los usuarios que ha bloqueado quien busca)
 - `/users/search/findByIdContaining`
 - `/interests/search/findByName`
 - `/interests/search/findByNameContainingIgnoreCase`
@@ -150,7 +151,7 @@ Las búsquedas aplican el mismo filtro de filas que el listado de su recurso.
 - **Sin autenticación**: registro (`POST /users`), lectura de intereses y de catálogos, y listados/búsquedas de quedadas, grupos y valoraciones, filtrados a lo que es público.
 - **Usuario autenticado**: cualquier escritura (`POST`/`PUT`/`PATCH`/`DELETE`), los recursos individuales (`/x/{id}`) y sus asociaciones (`/x/{id}/y`), usuarios, participaciones, invitaciones, notificaciones, bloqueos, reportes y recomendaciones.
 - **Filtro por filas**: cada repositorio limita lo que ve el usuario (p. ej. una quedada privada solo la ven su organizador, sus invitados y participantes, los miembros activos de su grupo y un ADMIN; una participación, su participante, el organizador, los gestores del grupo de la quedada y un ADMIN; las valoraciones siguen la visibilidad de su quedada). Las asociaciones que apuntan a una quedada (`/invitations/{id}/meetup`, `/participations/{id}/meetup`, `/comments/{id}/meetup`, `/reviews/{id}/meetup`, `/chatMessages/{id}/meetup`, `/meetups/{id}/previousOccurrence`) aplican la misma visibilidad que `GET /meetups/{id}`.
-- **Solo `ROLE_ADMIN`**: crear, modificar y borrar intereses; resolver, modificar y borrar reportes.
+- **Solo `ROLE_ADMIN`**: crear, modificar y borrar intereses y valores de los catálogos; resolver, modificar y borrar reportes.
 
 Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLAN.md).
 
@@ -159,7 +160,7 @@ Referencia funcional completa y objetivo de endpoints: [`docs/PLAN.md`](docs/PLA
 - Los valores de los catálogos (ver [Catálogos](#catálogos)).
 - Un catálogo de intereses con al menos uno por categoría (Running, Senderismo, Fútbol, Programación, Videojuegos, Fotografía, Pintura, Cine, Teatro, Música en directo, Idiomas, Club de lectura, Yoga, Meditación, Voluntariado).
 - El usuario `demo` (contraseña `Azqw4321`).
-- Solo en los perfiles `dev` y `test`: el usuario ADMIN `admin` (contraseña `default-password`, `password` por defecto) para gestionar intereses y probar los flujos de administración. En el perfil `test` también el usuario `test`.
+- Solo en los perfiles `dev`, `test` y `render`: el usuario ADMIN `admin` (contraseña `default-password`: `password` por defecto y la variable `DEFAULT_PASSWORD` en `render`) para gestionar intereses y probar los flujos de administración. En el perfil `test` también el usuario `test`.
 
 ## Requisitos y ejecución con Maven
 ### Requisitos
@@ -191,6 +192,16 @@ La aplicación queda disponible en `http://localhost:8080`. Se pueden pasar vari
 ```bash
 docker run --rm -p 8080:8080 -e SPRING_PROFILES_ACTIVE=dev planbe-backend
 ```
+
+## Despliegue en Render
+[`render.yaml`](render.yaml) define el servicio, que usa la imagen Docker y el perfil `render` con una base de datos PostgreSQL externa. Variables de entorno:
+
+| Variable | Contenido |
+|---|---|
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<host>/<db>?sslmode=require` |
+| `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Credenciales de la base de datos |
+| `ALLOWED_ORIGINS` | URL del frontend (CORS) |
+| `DEFAULT_PASSWORD` | Contraseña del ADMIN `admin` que se crea en el primer arranque; usar una propia y no la del fichero |
 
 ## Roadmap SDD (basado en `docs/PLAN.md`)
 | Iteración | Objetivo | Estado en repositorio |
